@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>祝福</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'KaiTi', '楷体', serif;
+        }
+        body {
+            background-color: #f0f8ff;
+            text-align: center;
+            padding-top: 50px;
+        }
+        h1 {
+            color: #e91e63;
+            font-size: 28px;
+            margin-bottom: 30px;
+        }
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 0 20px;
+        }
+        button {
+            background-color: #e91e63;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            padding: 12px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 1;
+        }
+        .blessing {
+            position: fixed;
+            width: 220px;
+            height: 100px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            font-size: 16px;
+            animation: pop 0.3s ease forwards;
+            z-index: 9999;
+        }
+        @keyframes pop {
+            0% {
+                transform: scale(0);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        .close-btn {
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            background: transparent;
+            color: #333;
+            font-size: 18px;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            border-radius: 50%;
+        }
+        .close-btn:hover {
+            background: rgba(0,0,0,0.1);
+            transform: none;
+            opacity: 1;
+        }
+        /* 适配小屏幕 */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 24px;
+            }
+            .blessing {
+                width: 180px;
+                height: 90px;
+                font-size: 14px;
+            }
+            button {
+                padding: 10px 25px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>点击开始接收祝福吧！</h1>
+    <div class="btn-group">
+        <button id="openBtn">开启祝福</button>
+        <button id="closeAllBtn">关闭所有</button>
+    </div>
+
+    <script>
+        // 祝福内容列表
+        const normalBlessings = [
+            "愿你眼眸有星光,笑里有坦荡,不负青春,不负韶华",
+            "每天都有好心情！",
+            "成为最幸运的宝子！",
+            "世界上最可爱的人！",
+            "人人都能及时回消息",
+            "在学校里每天都轻松",
+            "每天都想见到你😊",
+            "有一个健康的身体！",
+            "每天都能开开心心！",
+            "家人都健健康康！"
+        ];
+        const specialBlessing = "我的心里只有你！";
+        // 弹窗背景色列表
+        const bgColors = [
+            "#ffc0cb", "#ffb6c1", "#ff69b4", "#ff1493", "#db7093",
+            "#bc8f8f", "#c71585", "#ffa07a", "#ff7f50", "#ffa500",
+            "#ffffe0", "#e6e6fa", "#d8bfd8", "#dda0dd", "#ee82ee"
+        ];
+
+        const openBtn = document.getElementById('openBtn');
+        const closeAllBtn = document.getElementById('closeAllBtn');
+
+        // 开启祝福按钮点击事件
+        openBtn.addEventListener('click', () => {
+            openBtn.disabled = true;
+            // 5秒后恢复按钮可用
+            setTimeout(() => {
+                openBtn.disabled = false;
+            }, 5000);
+
+            // 生成100个随机弹窗，间隔50ms
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    createBlessing();
+                }, i * 50);
+            }
+        });
+
+        // 关闭所有按钮点击事件
+        closeAllBtn.addEventListener('click', () => {
+            const allBlessings = document.querySelectorAll('.blessing');
+            allBlessings.forEach(blessing => blessing.remove());
+            openBtn.disabled = false; // 恢复开启按钮可用
+        });
+
+        // 创建单个祝福弹窗
+        function createBlessing() {
+            // 创建弹窗元素
+            const blessing = document.createElement('div');
+            blessing.className = 'blessing';
+
+            // 随机选择背景色
+            const randomBg = bgColors[Math.floor(Math.random() * bgColors.length)];
+            blessing.style.backgroundColor = randomBg;
+
+            // 随机选择祝福内容（10%概率特殊祝福）
+            const isSpecial = Math.random() < 0.1;
+            blessing.innerHTML = isSpecial ? specialBlessing : normalBlessings[Math.floor(Math.random() * normalBlessings.length)];
+
+            // 创建关闭按钮
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'close-btn';
+            closeBtn.innerHTML = '×';
+            closeBtn.addEventListener('click', () => {
+                blessing.remove();
+            });
+            blessing.appendChild(closeBtn);
+
+            // 随机定位（确保不超出屏幕）
+            const maxX = window.innerWidth - 220;
+            const maxY = window.innerHeight - 100;
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            blessing.style.left = `${randomX}px`;
+            blessing.style.top = `${randomY}px`;
+
+            // 添加到页面
+            document.body.appendChild(blessing);
+        }
+    </script>
+</body>
+</html>
